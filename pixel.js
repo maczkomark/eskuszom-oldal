@@ -29,7 +29,7 @@
 //   InitiateCheckout  amikor a /megrendeles lapról elindul a kártyás fizetés
 //   Purchase          a /koszonjuk lapon, fizetésenként egyszer
 //   StartTrial        az önkiszolgáló próba sikeres kérésekor (érték: 0)
-//   Lead              a kapcsolati űrlap (főoldal, /fb40/, /fb20/) és a próbakérés sikerekor
+//   Lead              a kapcsolati űrlap (főoldal) és a próbakérés sikerekor
 //   Contact           telefon- vagy e-mail-linkre kattintáskor
 // Személyes adat (név, e-mail, telefon) egyikben sincs, se nyersen, se hashelve.
 (function () {
@@ -37,10 +37,11 @@
   var SUTI_KULCS = "eskuszom-suti";
   var EV = 365 * 24 * 60 * 60 * 1000;
 
-  // A csomag ára. Nem a lapból szedjük ki, mert az ár a vezérlőpultból jön
-  // és oldalanként máshogy jelenik meg — ez itt a konverzió értéke, egy
-  // helyen állítva. Ha az ár változik, ezt is léptetni kell.
-  var ERTEK = 49990;
+  // Alapérték a konverzióhoz: a Teljes csomag ára (2026-12-07 óta két csomag
+  // van; a legtöbben a Teljest választják). A kártyás fizetésnél a megrendelő
+  // a kiválasztott csomag valódi árát küldi az eskuszom:fizetes eseményben, a
+  // köszönőoldal azt használja. Ha a Teljes ára változik, ezt is léptetni kell.
+  var ERTEK = 59990;
   var PENZNEM = "HUF";
 
   var betoltve = false;

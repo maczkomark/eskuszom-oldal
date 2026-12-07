@@ -1,5 +1,4 @@
-// Az új (40%-os) Meta-hirdetések landolója (a régi /fb/ cím is ide visz).
-// Statikus, az ár benne a vezérlőpultból jön — _kozos.js → statikusArakkal.
-import { statikusArakkal } from "../_kozos.js";
+// A régi hirdetési landoló: a főoldalra visz (lásd _fb-atiranyit.js).
+import { fbAtiranyit } from "../_fb-atiranyit.js";
 
-export const onRequest = statikusArakkal;
+export const onRequest = fbAtiranyit;

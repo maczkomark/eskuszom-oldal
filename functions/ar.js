@@ -10,37 +10,12 @@
 //
 // Esküvőszervező cégeknek nincs kiírt ár: ők ajánlatot kérnek.
 import {
-  ALAP, ALAPARAK, AR_STILUS, akcioSzalag, arSzam, arakLekeres, ft, ki, oldal,
+  ALAP, ALAPARAK, CSOMAG_STILUS, arakLekeres, csomagKartyak, ft, oldal,
 } from "./_kozos.js";
 
 /* ─────────────────────────────────────────────── darabok ──────── */
 
-const PIPA = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>`;
-
-const TETELEK = [
-  ["Saját esküvői oldal, saját címen",
-   "zsofiesmarci.eskuszom.hu — vagy a saját domainetek, ha van"],
-  ["Vendéglista, korlátlan létszámmal",
-   "egy helyen, kereshetően; nem tíz Excel-verzióban"],
-  ["Meghívó személyre szóló QR-kóddal",
-   "mindenki a saját oldalát nyitja meg, nem egy általánosat"],
-  ["Visszajelzés, menü, allergiák",
-   "a vendég maga tölti ki, nektek nem kell utánatelefonálni"],
-  ["Ültetésrend és teremterv",
-   "húzod-ejted; látod, ki hol ül és melyik asztal telt be"],
-  ["Program és forgatókönyv",
-   "a nap idővonala, amit a vendégek és a szolgáltatók is látnak"],
-  ["Szolgáltatói hozzáférés",
-   "a fotós és a vendéglátós azt látja, ami rá tartozik — és csak azt"],
-  ["Nyomdakész meghívók, kártyák és táblák",
-   "48 meghívósablon, ültetőkártya, asztalszám, terembeosztás — nyomtatásra kész"],
-  ["Közös fotógaléria",
-   "a vendégek töltik fel; nem vesznek el a képek a csoportos üzenetekben"],
-  ["Segítünk az induláskor",
-   "beállítjuk veletek, és utána is elérhetők vagyunk"],
-];
-
-const STILUS = AR_STILUS + `
+const STILUS = CSOMAG_STILUS + `
   .szolg-doboz { background: var(--feher); border: 1px solid var(--vonal);
     border-radius: 20px; padding: clamp(1.5rem, 4vw, 2.6rem);
     max-width: 780px; margin: 0 auto; }
@@ -78,62 +53,31 @@ const STILUS = AR_STILUS + `
 export async function onRequest(context) {
   try {
     const a = await arakLekeres();
-    const par = a.par ?? ALAPARAK.par;
-
-    const cim = `Az Esküszöm ára – egyszeri ${ft(par.fizetendo)} Ft, havidíj nélkül`;
-    const leiras = `Egyszeri ${ft(par.fizetendo)} Ft, és a tiétek az esküvő napjáig. `
-      + "Nincs havidíj és nincs vendéglétszám-korlát. Amit a megrendeléskor "
-      + "láttok, annyi — utólag nem kérünk pénzt. "
-      + "Esküvőszervező cégeknek egyedi ajánlat.";
+    const cim = `Az Esküszöm ára – Kezdő ${ft(a.kezdo)} Ft, Teljes ${ft(a.teljes)} Ft, havidíj nélkül`;
+    const leiras = `Két csomag, egyszeri díjjal: Kezdő ${ft(a.kezdo)} Ft, Teljes ${ft(a.teljes)} Ft. `
+      + "Nincs havidíj és nincs vendéglétszám-korlát; a Kezdőről később is "
+      + "válthattok. Esküvőszervező cégeknek egyedi ajánlat.";
 
     const tartalom = `
 <section class="melyebb" id="ar">
   <div class="hatar">
     <div class="szakasz-fej kozepre uszo">
       <div class="folcim">Ár</div>
-      <h1>Egy ár. Egy alkalom.<br>Nincs havidíj.</h1>
+      <h1>Két csomag. Egyszeri díj.<br>Nincs havidíj.</h1>
+      <p class="vezeto" style="margin-inline:auto">
+        A Kezdő a weboldalhoz és a visszajelzésekhez elég. A Teljesben az egész
+        szervezés benne van. A hétnapos próba a Teljes csomaggal fut, így
+        mindkettőt látjátok, mielőtt döntötök.
+      </p>
     </div>
 
-    ${akcioSzalag(par.akcio)}
+    ${csomagKartyak(a, { reszletes: true })}
 
-    <div class="ar-doboz uszo">
-      <div class="folcim" style="margin-bottom:.4rem">Teljes csomag</div>
-      ${arSzam(par)}
-      <p class="ar-alcim">
-        Egyszeri díj. Az oldal az esküvő után még 90 napig él — akár két évre előre.<br>
-        Nem kell előfizetni, és nincs vendégszám-korlát.
-      </p>
-
-      <ul class="ar-lista reszletes">
-        ${TETELEK.map(([mi, hogyan]) => `<li>${PIPA}
-          <span>
-            <strong>${ki(mi)}</strong>
-            <span class="ar-tetel-mit">${ki(hogyan)}</span>
-          </span>
-        </li>`).join("\n        ")}
-      </ul>
-
-      <div class="ar-gombok">
-        <a href="/megrendeles/" class="gomb gomb-fo">Megrendelem</a>
-        <a href="/#kapcsolat" class="gomb gomb-halk">Kérek egy bemutatót</a>
-      </div>
-
-      <div class="ar-extra">
-        <strong style="color:var(--tinta-lagy)">Amit külön lehet kérni:</strong>
-        saját domain (pl. <em>zsofiesmarci.hu</em>) a domain árán ·
-        meghosszabbítás az esküvő után, hogy az oldal, a képek és az üzenetek
-        megmaradjanak — ${ft(a.emlek ?? ALAPARAK.emlek)} Ft/év
-        ${(a.surgos?.felar ?? 0) > 0 ? ` · ${a.surgos.nap} napon belüli esküvőnél
-          sürgősségi felár: ${ft(a.surgos.felar)} Ft` : ""}
-        ${(a.kedvezmeny ?? 0) > 0 ? ` · kedvezménykóddal
-          ${ft(a.kedvezmeny)} Ft engedmény (egyszerre egy kedvezmény érvényesíthető)` : ""}
-      </div>
-
-      <p class="ar-zaras" style="margin-top:1rem;padding-top:0;border-top:0">
-        Egy összeg, egyszer. Nem bontottuk csomagokra, mert nem akartuk, hogy az
-        esküvőtök közepén derüljön ki: amire szükségetek van, az épp a drágább
-        csomagban lett volna.
-      </p>
+    <div class="ar-extra" style="max-width:640px;margin-inline:auto;text-align:center">
+      <strong style="color:var(--tinta-lagy)">Amit külön lehet kérni:</strong>
+      saját domain (pl. <em>zsofiesmarci.hu</em>) a domain árán
+      ${(a.surgos?.felar ?? 0) > 0 ? ` · ${a.surgos.nap} napon belüli esküvőnél
+        sürgősségi felár: ${ft(a.surgos.felar)} Ft` : ""}
     </div>
 
     <!-- ── fizetés ─────────────────────────────────────────────────────
@@ -187,7 +131,7 @@ export async function onRequest(context) {
       <div class="fizetes-gomb">
         <a href="/megrendeles/" class="gomb gomb-fo">Megrendelem</a>
         <span class="fizetes-halk">
-          Egyszeri ${ft(par.fizetendo)} Ft · nincs havidíj · két nap alatt kész
+          Kezdő ${ft(a.kezdo)} Ft · Teljes ${ft(a.teljes)} Ft · nincs havidíj · két nap alatt kész
         </span>
       </div>
     </div>
@@ -392,7 +336,7 @@ export async function onRequest(context) {
           <div class="szakasz-fej kozepre">
             <h1>Az Esküszöm ára</h1>
             <p class="vezeto" style="margin-inline:auto">
-              Egyszeri ${ft(ALAPARAK.par.alap)} Ft, havidíj nélkül. Esküvőszervező
+              Kezdő ${ft(ALAPARAK.kezdo)} Ft, Teljes ${ft(ALAPARAK.teljes)} Ft — egyszeri díj, havidíj nélkül. Esküvőszervező
               cégeknek egyedi ajánlatot adunk.
             </p>
             <p style="margin-top:28px">
