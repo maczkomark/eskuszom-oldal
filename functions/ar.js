@@ -55,7 +55,7 @@ export async function onRequest(context) {
     const a = await arakLekeres();
     const cim = `Az Esküszöm ára – egyben ${ft(a.teljes)} Ft, vagy havi ${ft(a.havi)} Ft-tól`;
     const leiras = `Egy csomag, minden funkcióval: egyben ${ft(a.teljes)} Ft, 3 havi előfizetéssel `
-      + `havi ${ft(a.harom)} Ft (utána a tiétek), vagy havi ${ft(a.havi)} Ft, amíg kell. `
+      + `havi ${ft(a.harom)} Ft (utána nem fizettek többet), vagy havi ${ft(a.havi)} Ft, amíg kell. `
       + "Nincs vendéglétszám-korlát. Esküvőszervező cégeknek egyedi ajánlat.";
 
     const tartalom = `
@@ -66,7 +66,7 @@ export async function onRequest(context) {
       <h1>Egy csomag, minden benne.<br>Fizessétek, ahogy jobb.</h1>
       <p class="vezeto" style="margin-inline:auto">
         Ugyanazt az oldalt kapjátok, akárhogy fizettek: egyben, 3 havi
-        előfizetéssel (utána a tiétek), vagy havonta, amíg kell. A hétnapos próbában
+        előfizetéssel (utána nem fizettek többet), vagy havonta, amíg kell. A hétnapos próbában
         mindent kipróbálhattok, mielőtt döntötök.
       </p>
     </div>

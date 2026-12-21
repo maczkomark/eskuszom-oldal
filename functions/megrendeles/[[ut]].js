@@ -220,7 +220,7 @@ function urlapOldal(arak, kerdes) {
   const SUGO = {
     teljes: "Egyszeri díj · nincs létszámkorlát",
     havi: "Havonta · bármikor lemondható · nincs létszámkorlát",
-    harom: "Havonta, háromszor · utána az oldal a tiétek",
+    harom: "Havonta, háromszor · utána nem fizettek többet",
   };
   const OSSZEG = { teljes: ft(ARAK.teljes), havi: ft(ARAK.havi) + "/hó", harom: ft(ARAK.harom) + "/hó" };
 
@@ -259,7 +259,7 @@ function urlapOldal(arak, kerdes) {
           <input type="radio" name="csomag-valasztas" value="harom"${valasztott === "harom" ? " checked" : ""}>
           <span class="valasztas-test">
             <span class="valasztas-fej"><strong>3 havi előfizetés</strong><span class="valasztas-ar">${ft(ARAK.harom)}/hó</span></span>
-            <span class="valasztas-mi">Három hónapig vonjuk le, utána nem fizettek többet, és az oldal a tiétek — ugyanúgy, mint egyben.</span>
+            <span class="valasztas-mi">Három hónapig vonjuk le, utána nem fizettek többet, és az oldal ugyanúgy megmarad.</span>
           </span>
         </label>
         <label class="valasztas">
