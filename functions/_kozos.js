@@ -144,7 +144,7 @@ export function csomagKartyak(a, { reszletes = false } = {}) {
         <h3 class="csomag-nev" id="fizetes-harom">3 havi előfizetés</h3>
         <div class="csomag-ar"><span data-ar="harom">${ft(harom)}</span> <small>Ft/hó</small></div>
         <p class="csomag-egyszer">három hónapig</p>
-        <p class="csomag-kinek">Három hónapig fizettek, utána semmit — az oldal ugyanúgy megmarad.</p>
+        <p class="csomag-kinek">Három hónapig fizettek, utána semmit, és az oldal az esküvő után még 90 napig megmarad.</p>
         <a href="/megrendeles/?csomag=harom" class="gomb gomb-halk csomag-gomb">Ezt kérem</a>
       </article>
 

@@ -259,7 +259,7 @@ function urlapOldal(arak, kerdes) {
           <input type="radio" name="csomag-valasztas" value="harom"${valasztott === "harom" ? " checked" : ""}>
           <span class="valasztas-test">
             <span class="valasztas-fej"><strong>3 havi előfizetés</strong><span class="valasztas-ar">${ft(ARAK.harom)}/hó</span></span>
-            <span class="valasztas-mi">Három hónapig vonjuk le, utána nem fizettek többet, és az oldal ugyanúgy megmarad.</span>
+            <span class="valasztas-mi">Három hónapig vonjuk le, utána nem fizettek többet, és az oldal az esküvő után még 90 napig megmarad.</span>
           </span>
         </label>
         <label class="valasztas">
