@@ -53,21 +53,21 @@ const STILUS = CSOMAG_STILUS + `
 export async function onRequest(context) {
   try {
     const a = await arakLekeres();
-    const cim = `Az Esküszöm ára – Kezdő ${ft(a.kezdo)} Ft, Teljes ${ft(a.teljes)} Ft, havidíj nélkül`;
-    const leiras = `Két csomag, egyszeri díjjal: Kezdő ${ft(a.kezdo)} Ft, Teljes ${ft(a.teljes)} Ft. `
-      + "Nincs havidíj és nincs vendéglétszám-korlát; a Kezdőről később is "
-      + "válthattok. Esküvőszervező cégeknek egyedi ajánlat.";
+    const cim = `Az Esküszöm ára – egyben ${ft(a.teljes)} Ft, vagy havi ${ft(a.havi)} Ft-tól`;
+    const leiras = `Egy csomag, minden funkcióval: egyben ${ft(a.teljes)} Ft, 3 havi előfizetéssel `
+      + `havi ${ft(a.harom)} Ft (utána a tiétek), vagy havi ${ft(a.havi)} Ft, amíg kell. `
+      + "Nincs vendéglétszám-korlát. Esküvőszervező cégeknek egyedi ajánlat.";
 
     const tartalom = `
 <section class="melyebb" id="ar">
   <div class="hatar">
     <div class="szakasz-fej kozepre uszo">
       <div class="folcim">Ár</div>
-      <h1>Két csomag. Egyszeri díj.<br>Nincs havidíj.</h1>
+      <h1>Egy csomag, minden benne.<br>Fizessétek, ahogy jobb.</h1>
       <p class="vezeto" style="margin-inline:auto">
-        A Kezdő a weboldalhoz és a visszajelzésekhez elég. A Teljesben az egész
-        szervezés benne van. A hétnapos próba a Teljes csomaggal fut, így
-        mindkettőt látjátok, mielőtt döntötök.
+        Ugyanazt az oldalt kapjátok, akárhogy fizettek: egyben, 3 havi
+        előfizetéssel (utána a tiétek), vagy havonta, amíg kell. A hétnapos próbában
+        mindent kipróbálhattok, mielőtt döntötök.
       </p>
     </div>
 
@@ -118,7 +118,7 @@ export async function onRequest(context) {
           <div>
             <strong>Banki átutalással</strong>
             <p>
-              Kitöltötök egy rövid megrendelőt, és rögtön megkapjátok a
+              Az egyben fizetésnél: kitöltötök egy rövid megrendelőt, és rögtön megkapjátok a
               számlaszámot meg a közleményt. Előleg nincs, kötbér nincs. Ha
               megérkezett az összeg, két napon belül él az oldalatok.
             </p>
@@ -131,7 +131,7 @@ export async function onRequest(context) {
       <div class="fizetes-gomb">
         <a href="/megrendeles/" class="gomb gomb-fo">Megrendelem</a>
         <span class="fizetes-halk">
-          Kezdő ${ft(a.kezdo)} Ft · Teljes ${ft(a.teljes)} Ft · nincs havidíj · két nap alatt kész
+          Egyben ${ft(a.teljes)} Ft · vagy havi ${ft(a.havi)} Ft-os előfizetéssel · két nap alatt kész
         </span>
       </div>
     </div>
@@ -330,13 +330,13 @@ export async function onRequest(context) {
     return new Response(
       oldal({
         cim: "Az Esküszöm ára",
-        leiras: "Egyszeri díj, havidíj nélkül.",
+        leiras: "Egyben, vagy havonta előfizetve.",
         url: "https://eskuszom.hu/ar/",
         tartalom: `<section class="melyebb"><div class="hatar">
           <div class="szakasz-fej kozepre">
             <h1>Az Esküszöm ára</h1>
             <p class="vezeto" style="margin-inline:auto">
-              Kezdő ${ft(ALAPARAK.kezdo)} Ft, Teljes ${ft(ALAPARAK.teljes)} Ft — egyszeri díj, havidíj nélkül. Esküvőszervező
+              Egyben ${ft(ALAPARAK.teljes)} Ft, vagy előfizetéssel havi ${ft(ALAPARAK.havi)} Ft-tól. Esküvőszervező
               cégeknek egyedi ajánlatot adunk.
             </p>
             <p style="margin-top:28px">

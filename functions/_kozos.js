@@ -18,9 +18,12 @@ export const ALAP = "https://adminsite.mmdigital.hu";
  */
 export const ALAPARAK = {
   par: { alap: 49990, fizetendo: 49990, akcio: null },
-  // Két csomag (2026-12-07). A Kezdőre semmilyen kedvezmény nem jár.
+  // Egy csomag, háromféle fizetés (2026-12-21): egyben (teljes), havi, 3 havi.
+  // A kezdo csak a régi, nyitva maradt lapok miatt marad itt.
   kezdo: 29990,
   teljes: 59990,
+  havi: 8990,
+  harom: 19990,
   valtas: 30000,
   emlek: 6990,
   surgos: { nap: 21, felar: 10000 },
@@ -34,7 +37,7 @@ export const ALAPARAK = {
  * ugyanaz, mint ami itt ki van írva, és a Stripe-ban nem kell árat átírni.
  *
  * Kedvezménykódot továbbra sem teszünk rá senkire, és nem írjuk ki a weben:
- * aki kapott, a Teljes csomag Stripe-oldalán maga írja be.
+ * aki kapott, az egyben fizetés Stripe-oldalán maga írja be.
  */
 
 export async function arakLekeres() {
@@ -52,6 +55,8 @@ export async function arakLekeres() {
       kezdo: Number(j.kezdo) > 0 ? Number(j.kezdo) : ALAPARAK.kezdo,
       teljes: Number(j.teljes) > 0 ? Number(j.teljes) : ALAPARAK.teljes,
       valtas: Number(j.valtas) > 0 ? Number(j.valtas) : ALAPARAK.valtas,
+      havi: Number(j.havi) > 0 ? Number(j.havi) : ALAPARAK.havi,
+      harom: Number(j.harom) > 0 ? Number(j.harom) : ALAPARAK.harom,
     };
   } catch {
     return ALAPARAK;
@@ -63,42 +68,45 @@ export function ft(n) {
   return Number(n ?? 0).toLocaleString("hu-HU");
 }
 
-/* ═══════════════════════════════════════════════ két csomag ═══ */
+/* ═══════════════════════════════════ egy csomag, háromféle fizetés ═══ */
 
 /*
- * 2026-12-07 óta két csomag van: KEZDŐ és TELJES. A kártyákat EGY helyen
- * rajzoljuk (csomagKartyak), a főoldal és az /ar/ is ezt használja. A
- * főoldalon a statikus HTML-ben a <!--CSOMAGOK--> … <!--/CSOMAGOK--> közötti
- * rész csak tartalék: a function lecseréli a friss árakkal rajzolt kártyákra.
+ * 2026-12-21 óta EGY csomag van (a Kezdő megszűnt), háromféle fizetéssel:
+ * egyben, 3 havi előfizetés (utána az oldal az övék) és havi előfizetés
+ * (amíg kell). A kártyákat EGY helyen rajzoljuk (csomagKartyak), a főoldal és
+ * az /ar/ is ezt használja. A főoldalon a statikus HTML-ben a
+ * <!--CSOMAGOK--> … <!--/CSOMAGOK--> közötti rész csak tartalék: a function
+ * lecseréli a friss árakkal rajzolt kártyákra.
  *
- * Mi van melyikben: ugyanaz a felosztás, mint a platform lib/csomag.ts-ében.
- * Ha ott változik, itt is igazítani kell.
+ * A 3 havi NEM részletfizetés, és sehol nem is nevezzük így (2026-11-20 óta
+ * a kamatmentes részletfizetés is fogyasztói hitel): előfizetés, ami a 3.
+ * hónap után magától leáll.
  *
  * Akciót, kedvezménykódot, partnerárat itt SOHA nem írunk ki.
  */
 
 const PIPA = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>`;
 
-export const KEZDO_TETELEK = [
+/** Mi van benne — mindhárom fizetésnél ugyanez. */
+export const TARTALOM_TETELEK = [
   ["Esküvői weboldal saját címen", "hat elrendezés közül választhattok, visszaszámlálóval"],
   ["Vendéglista, korlátlan létszámmal", "egy helyen, kereshetően"],
   ["Visszajelzés és menüválasztás", "a vendég maga tölti ki, az ételérzékenységgel együtt"],
-  ["Közös QR-kód a meghívóra", "egy kód mindenkinek, ami a visszajelzéshez visz"],
-  ["E-mailes meghívó és emlékeztető", "a ti nevetekben megy ki a vendégeknek"],
-  ["Közös fotógaléria", "a vendégek töltik fel a képeiket"],
-  ["Jelszavas oldal, angol és német nyelv", "ha nem akarjátok, hogy bárki megnyissa; a külföldi vendégeknek a saját nyelvükön"],
-];
-
-export const TELJES_TETELEK = [
   ["Személyes QR-kód minden vendégnek", "mindenki a saját oldalát nyitja meg, és látja, hova ül"],
   ["Ültetésrend és teremterv", "asztalok a teremrajzon, a vendégek helye egy húzással"],
   ["Program és forgatókönyv", "a nap menetrendje, amit a vendégek és a szolgáltatók is látnak"],
-  ["Szolgáltatói hozzáférés", "a fotós és a vendéglátós azt látja, ami rá tartozik"],
   ["Nyomdakész meghívók, kártyák és táblák", "személyes QR-os meghívó, ültetőkártya, asztalszám, tabló"],
+  ["Szolgáltatói hozzáférés", "a fotós és a vendéglátós azt látja, ami rá tartozik"],
   ["Költségvetés és teendőlista", "ugyanott, ahol minden más; a teendők a dátumotokhoz igazodnak"],
+  ["E-mailes meghívó és emlékeztető", "a ti nevetekben megy ki a vendégeknek"],
+  ["Közös fotógaléria", "a vendégek töltik fel a képeiket"],
+  ["Jelszavas oldal, angol és német nyelv", "ha nem akarjátok, hogy bárki megnyissa; a külföldi vendégeknek a saját nyelvükön"],
   ["MI-szervező és heti összefoglaló", "kérdezhettek tőle, és hetente levélben kapjátok, mi jön"],
   ["A nagy napra", "érkeztetés, konyhai lista, kvíz, ajándéklista, kivetítő"],
 ];
+/** A régi nevek (2026-12-07) — ha egy régi lap még hivatkozna rájuk. */
+export const KEZDO_TETELEK = TARTALOM_TETELEK.slice(0, 3);
+export const TELJES_TETELEK = TARTALOM_TETELEK;
 
 /** Egy tétel: a részletes változatban (az /ar/ oldalon) a magyarázattal. */
 function tetel([mi, hogyan], reszletes) {
@@ -108,92 +116,96 @@ function tetel([mi, hogyan], reszletes) {
 }
 
 /**
- * A két csomag kártyája. A Teljes a kiemelt: a legtöbben ezt választják, és
- * a próba is ezzel fut.
+ * A három fizetés kártyája, alatta egyszer, hogy mi van benne. Az egyben
+ * fizetés a kiemelt: az a legkedvezőbb, és a hirdetés is ezt az árat mondja.
  *
  * @param a       az árak (arakLekeres)
  * @param o.reszletes  a tételek magyarázattal (az /ar/ oldalon)
  */
 export function csomagKartyak(a, { reszletes = false } = {}) {
-  const kezdo = Number(a?.kezdo) > 0 ? Number(a.kezdo) : ALAPARAK.kezdo;
   const teljes = Number(a?.teljes) > 0 ? Number(a.teljes) : ALAPARAK.teljes;
-  const valtas = Number(a?.valtas) > 0 ? Number(a.valtas) : ALAPARAK.valtas;
+  const havi = Number(a?.havi) > 0 ? Number(a.havi) : ALAPARAK.havi;
+  const harom = Number(a?.harom) > 0 ? Number(a.harom) : ALAPARAK.harom;
   const emlek = Number(a?.emlek) > 0 ? Number(a.emlek) : ALAPARAK.emlek;
-  const lista = (t) => t.map((x) => tetel(x, reszletes)).join("\n          ");
+  const lista = TARTALOM_TETELEK.map((x) => tetel(x, reszletes)).join("\n          ");
 
   return `<div class="csomagok uszo">
-      <article class="csomag" aria-labelledby="csomag-kezdo">
-        <h3 class="csomag-nev" id="csomag-kezdo">Kezdő</h3>
-        <p class="csomag-kinek">Ha a vendéglista és a visszajelzések kellenek.</p>
-        <div class="csomag-ar"><span data-ar="kezdo">${ft(kezdo)}</span> <small>Ft</small></div>
-        <p class="csomag-egyszer">egyszeri díj</p>
-        <ul class="ar-lista csomag-lista${reszletes ? " reszletes" : ""}">
-          ${lista(KEZDO_TETELEK)}
-        </ul>
-        <a href="/megrendeles/?csomag=kezdo" class="gomb gomb-halk csomag-gomb">A Kezdőt kérem</a>
-      </article>
-
-      <article class="csomag csomag-kiemelt" aria-labelledby="csomag-teljes">
-        <p class="csomag-jel">A legtöbben ezt választják</p>
-        <h3 class="csomag-nev" id="csomag-teljes">Teljes</h3>
-        <p class="csomag-kinek">Az egész szervezés, az ültetéstől a nagy napig.</p>
+      <article class="csomag csomag-kiemelt" aria-labelledby="fizetes-egyben">
+        <p class="csomag-jel">Így a legkedvezőbb</p>
+        <h3 class="csomag-nev" id="fizetes-egyben">Egyben</h3>
         <div class="csomag-ar"><span data-ar="teljes">${ft(teljes)}</span> <small>Ft</small></div>
         <p class="csomag-egyszer">egyszeri díj</p>
-        <p class="csomag-plusz">Minden, ami a Kezdőben, és még:</p>
-        <ul class="ar-lista csomag-lista${reszletes ? " reszletes" : ""}">
-          ${lista(TELJES_TETELEK)}
-        </ul>
-        <a href="/megrendeles/?csomag=teljes" class="gomb gomb-fo csomag-gomb">A Teljeset kérem</a>
+        <p class="csomag-kinek">Egyszer fizetitek, és az oldal az esküvő után még 90 napig a tiétek.</p>
+        <a href="/megrendeles/?csomag=teljes" class="gomb gomb-fo csomag-gomb">Egyben kérem</a>
+      </article>
+
+      <article class="csomag" aria-labelledby="fizetes-harom">
+        <p class="csomag-jel csomag-jel-ures" aria-hidden="true">&nbsp;</p>
+        <h3 class="csomag-nev" id="fizetes-harom">3 havi előfizetés</h3>
+        <div class="csomag-ar"><span data-ar="harom">${ft(harom)}</span> <small>Ft/hó</small></div>
+        <p class="csomag-egyszer">három hónapig</p>
+        <p class="csomag-kinek">Utána nem fizettek többet, és az oldal a tiétek — ugyanúgy, mint egyben.</p>
+        <a href="/megrendeles/?csomag=harom" class="gomb gomb-halk csomag-gomb">Ezt kérem</a>
+      </article>
+
+      <article class="csomag" aria-labelledby="fizetes-havi">
+        <p class="csomag-jel csomag-jel-ures" aria-hidden="true">&nbsp;</p>
+        <h3 class="csomag-nev" id="fizetes-havi">Havi előfizetés</h3>
+        <div class="csomag-ar"><span data-ar="havi">${ft(havi)}</span> <small>Ft/hó</small></div>
+        <p class="csomag-egyszer">amíg kell</p>
+        <p class="csomag-kinek">Bármikor lemondhatjátok; a kifizetett hónap végéig minden működik.</p>
+        <a href="/megrendeles/?csomag=havi" class="gomb gomb-halk csomag-gomb">Ezt kérem</a>
       </article>
     </div>
 
-    <p class="csomag-valtas uszo">
-      Kezdhetitek a Kezdővel, és ha jön az ültetés,
-      <span data-ar="valtas">${ft(valtas)}</span> Ft-ért válthattok. Ami addig
-      bekerült, az megmarad.
-    </p>
+    <div class="csomag-tartalom uszo">
+      <h3 class="csomag-tartalom-cim">Mindhárom ugyanaz az oldal, ugyanezzel</h3>
+      <ul class="ar-lista csomag-lista${reszletes ? " reszletes" : ""}">
+          ${lista}
+      </ul>
+    </div>
     <p class="csomag-kozos uszo">
-      Mindkettőben: saját cím (pl. <em>zsofiesmarci.eskuszom.hu</em>), korlátlan
-      vendégszám, és beállítjuk veletek az oldalt. Havidíj nincs; az oldal az
+      Saját cím (pl. <em>zsofiesmarci.eskuszom.hu</em>), korlátlan vendégszám, és
+      beállítjuk veletek az oldalt. Egyben fizetve (és a 3 havi után) az oldal az
       esküvő után még 90 napig a tiétek, utána <span class="egyben">évi <span data-ar="emlek">${ft(emlek)}</span> Ft-ért</span>
-      megtarthatjátok.
+      megtarthatjátok; havi előfizetésnél addig él, amíg előfizettek.
     </p>`;
 }
 
 export const CSOMAG_STILUS = `
-  .csomagok { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 920px; margin: 0 auto; align-items: stretch; }
+  .csomagok { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1040px; margin: 0 auto; align-items: stretch; }
   .csomag { background: var(--feher); border: 1px solid var(--vonal); border-radius: 22px;
-    padding: clamp(1.6rem, 4vw, 2.4rem); display: flex; flex-direction: column;
+    padding: clamp(1.4rem, 3vw, 2rem); display: flex; flex-direction: column;
     position: relative; }
   .csomag-kiemelt { border-color: var(--mauve); box-shadow: var(--arnyek-nagy); overflow: hidden; }
   .csomag-kiemelt::before { content: ""; position: absolute; top: 0; left: 0; right: 0;
     height: 4px; background: linear-gradient(90deg, var(--mauve-vilagos), var(--mauve), var(--arany)); }
   .csomag-jel { font-size: .8rem; color: var(--mauve); margin: 0 0 .5rem; }
-  .csomag-nev { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.1rem);
-    line-height: 1.1; margin: 0; }
-  .csomag-kinek { color: var(--tinta-lagy); font-size: .92rem; margin: .45rem 0 0; min-height: 2.9em; }
-  .csomag-ar { font-family: var(--serif); font-size: clamp(2.6rem, 6vw, 3.4rem); line-height: 1;
-    margin: 1.1rem 0 .2rem; color: var(--tinta); white-space: nowrap; }
+  .csomag-nev { font-family: var(--serif); font-weight: 400; font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+    line-height: 1.15; margin: 0; }
+  .csomag-ar { font-family: var(--serif); font-size: clamp(2.3rem, 4.6vw, 3rem); line-height: 1;
+    margin: 1rem 0 .2rem; color: var(--tinta); white-space: nowrap; }
   .csomag-ar small { font-family: var(--sans); font-size: .95rem; color: var(--tinta-halvany); }
-  .csomag-egyszer { font-size: .82rem; color: var(--tinta-halvany); margin: 0 0 1.4rem; }
-  .csomag-plusz { font-size: .88rem; color: var(--tinta); margin: 0 0 .8rem; }
-  .csomag .csomag-lista { grid-template-columns: 1fr; margin-bottom: 1.8rem; gap: .6rem; }
+  .csomag-egyszer { font-size: .82rem; color: var(--tinta-halvany); margin: 0 0 1rem; }
+  .csomag-kinek { color: var(--tinta-lagy); font-size: .92rem; line-height: 1.55; margin: 0 0 1.4rem; }
   .csomag-gomb { margin-top: auto; justify-content: center; }
-  .csomag-valtas { max-width: 640px; margin: 1.6rem auto 0; text-align: center;
-    color: var(--tinta); font-size: 1rem; line-height: 1.6; }
-  .csomag-kozos { max-width: 640px; margin: .7rem auto 0; text-align: center;
+  .csomag-tartalom { max-width: 1040px; margin: 1.6rem auto 0; background: var(--feher);
+    border: 1px solid var(--vonal); border-radius: 22px; padding: clamp(1.4rem, 3vw, 2rem); }
+  .csomag-tartalom-cim { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; margin: 0 0 1rem; }
+  .csomag-tartalom .csomag-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.4rem; margin: 0; }
+  .csomag-kozos { max-width: 680px; margin: 1rem auto 0; text-align: center;
     color: var(--tinta-halvany); font-size: .86rem; line-height: 1.7; }
-  .csomag-valtas [data-ar], .egyben { white-space: nowrap; }
-  @media (max-width: 760px) {
-    .csomagok { grid-template-columns: 1fr; }
-    .csomag-kiemelt { order: -1; }
-    .csomag-kinek { min-height: 0; }
+  .egyben { white-space: nowrap; }
+  @media (max-width: 900px) {
+    .csomagok { grid-template-columns: 1fr; max-width: 520px; }
+    .csomag-jel-ures { display: none; }
+    .csomag-tartalom .csomag-lista { grid-template-columns: 1fr; }
   }
 `;
 
 /* A statikus lapokon (főoldal, kérdések) a beírt ár csak alapérték. A
-   jelölt helyeket (data-ar="kezdo" stb.) és ezeket a mondatokat cseréljük az
+   jelölt helyeket (data-ar="teljes" stb.) és ezeket a mondatokat cseréljük az
    aktuálisra — ha a szöveg átfogalmazódik, itt is igazítani kell, különben a
    régi szám marad kint. */
 // Ezres tagolás: szóköz, nem törő szóköz vagy keskeny nem törő szóköz — a
@@ -202,12 +214,13 @@ export const CSOMAG_STILUS = `
 const SZAM = String.raw`\d+(?:[ \u00a0\u202f]\d{3})*`;
 const MINTAK = {
   csomagok: /<!--CSOMAGOK-->[\s\S]*?<!--\/CSOMAGOK-->/,
-  dataAr: new RegExp(String.raw`(data-ar="(kezdo|teljes|valtas|emlek)">)${SZAM}`, "g"),
+  dataAr: new RegExp(String.raw`(data-ar="(kezdo|teljes|valtas|emlek|havi|harom)">)${SZAM}`, "g"),
   emlekEv: new RegExp(String.raw`${SZAM} Ft/év`, "g"),
   emlekEvi: new RegExp(String.raw`évi ${SZAM} Ft-ért`, "g"),
   tol: new RegExp(String.raw`${SZAM} Ft-tól`, "g"),
-  jsonKezdo: /("name": "Kezdő csomag",\s*"price": ")\d+/g,
-  jsonTeljes: /("name": "Teljes csomag",\s*"price": ")\d+/g,
+  jsonTeljes: /("name": "Egyben fizetve",\s*"price": ")\d+/g,
+  jsonHavi: /("name": "Havi előfizetés \(havonta\)",\s*"price": ")\d+/g,
+  jsonHarom: /("name": "3 havi előfizetés \(havonta, háromszor\)",\s*"price": ")\d+/g,
   jsonAlso: /("lowPrice": ")\d+/g,
   jsonFelso: /("highPrice": ")\d+/g,
 };
@@ -219,16 +232,20 @@ export function arakBeillesztese(html, a) {
     teljes: Number(a?.teljes) > 0 ? Number(a.teljes) : ALAPARAK.teljes,
     valtas: Number(a?.valtas) > 0 ? Number(a.valtas) : ALAPARAK.valtas,
     emlek: Number(a?.emlek) > 0 ? Number(a.emlek) : ALAPARAK.emlek,
+    havi: Number(a?.havi) > 0 ? Number(a.havi) : ALAPARAK.havi,
+    harom: Number(a?.harom) > 0 ? Number(a.harom) : ALAPARAK.harom,
   };
   return html
     .replace(MINTAK.csomagok, () => `<!--CSOMAGOK-->\n    ${csomagKartyak(ar)}\n    <!--/CSOMAGOK-->`)
     .replace(MINTAK.dataAr, (_, eleje, mi) => `${eleje}${ft(ar[mi])}`)
     .replace(MINTAK.emlekEv, `${ft(ar.emlek)} Ft/év`)
     .replace(MINTAK.emlekEvi, `évi ${ft(ar.emlek)} Ft-ért`)
-    .replace(MINTAK.tol, `${ft(ar.kezdo)} Ft-tól`)
-    .replace(MINTAK.jsonKezdo, `$1${ar.kezdo}`)
+    // „… Ft-tól” csak a havi előfizetésnél áll a szövegben (pl. „havi 8 990 Ft-tól”)
+    .replace(MINTAK.tol, `${ft(ar.havi)} Ft-tól`)
     .replace(MINTAK.jsonTeljes, `$1${ar.teljes}`)
-    .replace(MINTAK.jsonAlso, `$1${ar.kezdo}`)
+    .replace(MINTAK.jsonHavi, `$1${ar.havi}`)
+    .replace(MINTAK.jsonHarom, `$1${ar.harom}`)
+    .replace(MINTAK.jsonAlso, `$1${ar.havi}`)
     .replace(MINTAK.jsonFelso, `$1${ar.teljes}`);
 }
 

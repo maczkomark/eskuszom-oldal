@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Esküvői weboldal pároknak – vendéglista, ültetésrend | Esküszöm</title>
-<meta name="description" content="Esküvői weboldal, ahol a vendéglista, a QR-kódos meghívó, az ültetésrend, a program és a fotógaléria egy helyen van. Két csomag 29 990 Ft-tól, egyszeri díjjal, havidíj nélkül; két nap alatt kész.">
+<meta name="description" content="Esküvői weboldal, ahol a vendéglista, a QR-kódos meghívó, az ültetésrend, a program és a fotógaléria egy helyen van. Egyben 59 990 Ft, vagy előfizetéssel havi 8990 Ft-tól; két nap alatt kész.">
 <meta name="theme-color" content="#8c6b74">
 
 <meta property="og:type" content="website">
@@ -17,36 +17,36 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stilus.css?v=20261013">
 <link rel="stylesheet" href="blokkok.css?v=20261109">
-<!-- Két csomag (2026-12-07): a kártyák stílusa — functions/_kozos.js CSOMAG_STILUS -->
+<!-- Egy csomag, háromféle fizetés (2026-12-21): a kártyák stílusa — functions/_kozos.js CSOMAG_STILUS -->
 <style>
-  .csomagok { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 920px; margin: 0 auto; align-items: stretch; }
+  .csomagok { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1040px; margin: 0 auto; align-items: stretch; }
   .csomag { background: var(--feher); border: 1px solid var(--vonal); border-radius: 22px;
-    padding: clamp(1.6rem, 4vw, 2.4rem); display: flex; flex-direction: column;
+    padding: clamp(1.4rem, 3vw, 2rem); display: flex; flex-direction: column;
     position: relative; }
   .csomag-kiemelt { border-color: var(--mauve); box-shadow: var(--arnyek-nagy); overflow: hidden; }
   .csomag-kiemelt::before { content: ""; position: absolute; top: 0; left: 0; right: 0;
     height: 4px; background: linear-gradient(90deg, var(--mauve-vilagos), var(--mauve), var(--arany)); }
   .csomag-jel { font-size: .8rem; color: var(--mauve); margin: 0 0 .5rem; }
-  .csomag-nev { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.1rem);
-    line-height: 1.1; margin: 0; }
-  .csomag-kinek { color: var(--tinta-lagy); font-size: .92rem; margin: .45rem 0 0; min-height: 2.9em; }
-  .csomag-ar { font-family: var(--serif); font-size: clamp(2.6rem, 6vw, 3.4rem); line-height: 1;
-    margin: 1.1rem 0 .2rem; color: var(--tinta); white-space: nowrap; }
+  .csomag-nev { font-family: var(--serif); font-weight: 400; font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+    line-height: 1.15; margin: 0; }
+  .csomag-ar { font-family: var(--serif); font-size: clamp(2.3rem, 4.6vw, 3rem); line-height: 1;
+    margin: 1rem 0 .2rem; color: var(--tinta); white-space: nowrap; }
   .csomag-ar small { font-family: var(--sans); font-size: .95rem; color: var(--tinta-halvany); }
-  .csomag-egyszer { font-size: .82rem; color: var(--tinta-halvany); margin: 0 0 1.4rem; }
-  .csomag-plusz { font-size: .88rem; color: var(--tinta); margin: 0 0 .8rem; }
-  .csomag .csomag-lista { grid-template-columns: 1fr; margin-bottom: 1.8rem; gap: .6rem; }
+  .csomag-egyszer { font-size: .82rem; color: var(--tinta-halvany); margin: 0 0 1rem; }
+  .csomag-kinek { color: var(--tinta-lagy); font-size: .92rem; line-height: 1.55; margin: 0 0 1.4rem; }
   .csomag-gomb { margin-top: auto; justify-content: center; }
-  .csomag-valtas { max-width: 640px; margin: 1.6rem auto 0; text-align: center;
-    color: var(--tinta); font-size: 1rem; line-height: 1.6; }
-  .csomag-kozos { max-width: 640px; margin: .7rem auto 0; text-align: center;
+  .csomag-tartalom { max-width: 1040px; margin: 1.6rem auto 0; background: var(--feher);
+    border: 1px solid var(--vonal); border-radius: 22px; padding: clamp(1.4rem, 3vw, 2rem); }
+  .csomag-tartalom-cim { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; margin: 0 0 1rem; }
+  .csomag-tartalom .csomag-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.4rem; margin: 0; }
+  .csomag-kozos { max-width: 680px; margin: 1rem auto 0; text-align: center;
     color: var(--tinta-halvany); font-size: .86rem; line-height: 1.7; }
-  .csomag-valtas [data-ar], .egyben { white-space: nowrap; }
-  @media (max-width: 760px) {
-    .csomagok { grid-template-columns: 1fr; }
-    .csomag-kiemelt { order: -1; }
-    .csomag-kinek { min-height: 0; }
+  .egyben { white-space: nowrap; }
+  @media (max-width: 900px) {
+    .csomagok { grid-template-columns: 1fr; max-width: 520px; }
+    .csomag-jel-ures { display: none; }
+    .csomag-tartalom .csomag-lista { grid-template-columns: 1fr; }
   }
 </style>
 
@@ -161,15 +161,15 @@
       ],
       "offers": {
         "@type": "AggregateOffer",
-        "lowPrice": "29990",
+        "lowPrice": "8990",
         "highPrice": "59990",
         "priceCurrency": "HUF",
-        "offerCount": "2",
+        "offerCount": "3",
         "offers": [
           {
             "@type": "Offer",
-            "name": "Kezdő csomag",
-            "price": "29990",
+            "name": "Havi előfizetés (havonta)",
+            "price": "8990",
             "priceCurrency": "HUF",
             "availability": "https://schema.org/InStock",
             "url": "https://eskuszom.hu/ar/",
@@ -178,7 +178,17 @@
           },
           {
             "@type": "Offer",
-            "name": "Teljes csomag",
+            "name": "3 havi előfizetés (havonta, háromszor)",
+            "price": "19990",
+            "priceCurrency": "HUF",
+            "availability": "https://schema.org/InStock",
+            "url": "https://eskuszom.hu/ar/",
+            "priceValidUntil": "2027-12-31",
+            "seller": { "@id": "https://eskuszom.hu/#szervezet" }
+          },
+          {
+            "@type": "Offer",
+            "name": "Egyben fizetve",
             "price": "59990",
             "priceCurrency": "HUF",
             "availability": "https://schema.org/InStock",
@@ -242,7 +252,7 @@
       <div class="hos-apro">
         <span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
-          Egyszeri díj, nincs havidíj
+          Egyben vagy havonta, ahogy nektek jobb
         </span>
         <span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
@@ -660,7 +670,7 @@
           <tr><th scope="row">Közös fotók</th><td>Külön mappa-link</td><td>Közös galéria</td></tr>
           <tr><th scope="row">Esküvői weboldal</th><td>—</td><td>6 elrendezésben</td></tr>
           <tr><th scope="row">Költségkeret</th><td>Még egy táblázat</td><td>Ugyanott</td></tr>
-          <tr><th scope="row">Ára</th><td>Ingyenes, de sok óra munka</td><td>Egyszeri díj, nincs havidíj</td></tr>
+          <tr><th scope="row">Ára</th><td>Ingyenes, de sok óra munka</td><td>Egyben, vagy havonta előfizetve</td></tr>
         </tbody>
       </table>
     </div>
@@ -687,62 +697,66 @@
   <div class="hatar">
     <div class="szakasz-fej kozepre uszo">
       <div class="folcim">Ár</div>
-      <h2>Két csomag. Egyszeri díj.<br>Nincs havidíj.</h2>
+      <h2>Egy csomag, minden benne.<br>Fizessétek, ahogy jobb.</h2>
     </div>
 
-    <!-- A két kártya: a function (functions/index.js → statikusArakkal) a
+    <!-- A három fizetés kártyája: a function (functions/index.js → statikusArakkal) a
          jelölők közötti részt a friss árakkal rajzolt kártyákra cseréli.
          Ami itt van, csak tartalék, ha a vezérlőpult épp nem elérhető. -->
     <!--CSOMAGOK-->
     <div class="csomagok uszo">
-      <article class="csomag" aria-labelledby="csomag-kezdo">
-        <h3 class="csomag-nev" id="csomag-kezdo">Kezdő</h3>
-        <p class="csomag-kinek">Ha a vendéglista és a visszajelzések kellenek.</p>
-        <div class="csomag-ar"><span data-ar="kezdo">29 990</span> <small>Ft</small></div>
-        <p class="csomag-egyszer">egyszeri díj</p>
-        <ul class="ar-lista csomag-lista">
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Esküvői weboldal saját címen</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Vendéglista, korlátlan létszámmal</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Visszajelzés és menüválasztás</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Közös QR-kód a meghívóra</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>E-mailes meghívó és emlékeztető</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Közös fotógaléria</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Jelszavas oldal, angol és német nyelv</span></li>
-        </ul>
-        <a href="/megrendeles/?csomag=kezdo" class="gomb gomb-halk csomag-gomb">A Kezdőt kérem</a>
-      </article>
-
-      <article class="csomag csomag-kiemelt" aria-labelledby="csomag-teljes">
-        <p class="csomag-jel">A legtöbben ezt választják</p>
-        <h3 class="csomag-nev" id="csomag-teljes">Teljes</h3>
-        <p class="csomag-kinek">Az egész szervezés, az ültetéstől a nagy napig.</p>
+      <article class="csomag csomag-kiemelt" aria-labelledby="fizetes-egyben">
+        <p class="csomag-jel">Így a legkedvezőbb</p>
+        <h3 class="csomag-nev" id="fizetes-egyben">Egyben</h3>
         <div class="csomag-ar"><span data-ar="teljes">59 990</span> <small>Ft</small></div>
         <p class="csomag-egyszer">egyszeri díj</p>
-        <p class="csomag-plusz">Minden, ami a Kezdőben, és még:</p>
-        <ul class="ar-lista csomag-lista">
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Személyes QR-kód minden vendégnek</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Ültetésrend és teremterv</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Program és forgatókönyv</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Szolgáltatói hozzáférés</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Nyomdakész meghívók, kártyák és táblák</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Költségvetés és teendőlista</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>MI-szervező és heti összefoglaló</span></li>
-          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>A nagy napra</span></li>
-        </ul>
-        <a href="/megrendeles/?csomag=teljes" class="gomb gomb-fo csomag-gomb">A Teljeset kérem</a>
+        <p class="csomag-kinek">Egyszer fizetitek, és az oldal az esküvő után még 90 napig a tiétek.</p>
+        <a href="/megrendeles/?csomag=teljes" class="gomb gomb-fo csomag-gomb">Egyben kérem</a>
+      </article>
+
+      <article class="csomag" aria-labelledby="fizetes-harom">
+        <p class="csomag-jel csomag-jel-ures" aria-hidden="true">&nbsp;</p>
+        <h3 class="csomag-nev" id="fizetes-harom">3 havi előfizetés</h3>
+        <div class="csomag-ar"><span data-ar="harom">19 990</span> <small>Ft/hó</small></div>
+        <p class="csomag-egyszer">három hónapig</p>
+        <p class="csomag-kinek">Utána nem fizettek többet, és az oldal a tiétek — ugyanúgy, mint egyben.</p>
+        <a href="/megrendeles/?csomag=harom" class="gomb gomb-halk csomag-gomb">Ezt kérem</a>
+      </article>
+
+      <article class="csomag" aria-labelledby="fizetes-havi">
+        <p class="csomag-jel csomag-jel-ures" aria-hidden="true">&nbsp;</p>
+        <h3 class="csomag-nev" id="fizetes-havi">Havi előfizetés</h3>
+        <div class="csomag-ar"><span data-ar="havi">8990</span> <small>Ft/hó</small></div>
+        <p class="csomag-egyszer">amíg kell</p>
+        <p class="csomag-kinek">Bármikor lemondhatjátok; a kifizetett hónap végéig minden működik.</p>
+        <a href="/megrendeles/?csomag=havi" class="gomb gomb-halk csomag-gomb">Ezt kérem</a>
       </article>
     </div>
 
-    <p class="csomag-valtas uszo">
-      Kezdhetitek a Kezdővel, és ha jön az ültetés,
-      <span data-ar="valtas">30 000</span> Ft-ért válthattok. Ami addig
-      bekerült, az megmarad.
-    </p>
+    <div class="csomag-tartalom uszo">
+      <h3 class="csomag-tartalom-cim">Mindhárom ugyanaz az oldal, ugyanezzel</h3>
+      <ul class="ar-lista csomag-lista">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Esküvői weboldal saját címen</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Vendéglista, korlátlan létszámmal</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Visszajelzés és menüválasztás</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Személyes QR-kód minden vendégnek</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Ültetésrend és teremterv</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Program és forgatókönyv</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Nyomdakész meghívók, kártyák és táblák</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Szolgáltatói hozzáférés</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Költségvetés és teendőlista</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>E-mailes meghívó és emlékeztető</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Közös fotógaléria</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Jelszavas oldal, angol és német nyelv</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>MI-szervező és heti összefoglaló</span></li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>A nagy napra</span></li>
+      </ul>
+    </div>
     <p class="csomag-kozos uszo">
-      Mindkettőben: saját cím (pl. <em>zsofiesmarci.eskuszom.hu</em>), korlátlan
-      vendégszám, és beállítjuk veletek az oldalt. Havidíj nincs; az oldal az
+      Saját cím (pl. <em>zsofiesmarci.eskuszom.hu</em>), korlátlan vendégszám, és
+      beállítjuk veletek az oldalt. Egyben fizetve (és a 3 havi után) az oldal az
       esküvő után még 90 napig a tiétek, utána <span class="egyben">évi <span data-ar="emlek">6990</span> Ft-ért</span>
-      megtarthatjátok.
+      megtarthatjátok; havi előfizetésnél addig él, amíg előfizettek.
     </p>
     <!--/CSOMAGOK-->
 
@@ -784,7 +798,7 @@
           <div>
             <strong>Banki átutalással</strong>
             <p>
-              Kitöltötök egy rövid megrendelőt, és rögtön megkapjátok a
+              Az egyben fizetésnél: kitöltötök egy rövid megrendelőt, és rögtön megkapjátok a
               számlaszámot meg a közleményt. Előleg nincs, kötbér nincs. Ha
               megérkezett az összeg, két napon belül él az oldalatok.
             </p>
@@ -796,7 +810,7 @@
       </p>
       <div class="fizetes-gomb">
         <a href="/megrendeles/" class="gomb gomb-fo">Megrendelem</a>
-        <span class="fizetes-halk">Kezdő <span data-ar="kezdo">29 990</span> Ft · Teljes <span data-ar="teljes">59 990</span> Ft · nincs havidíj · két nap alatt kész</span>
+        <span class="fizetes-halk">Egyben <span data-ar="teljes">59 990</span> Ft · vagy havi <span data-ar="havi">8990</span> Ft-os előfizetéssel · két nap alatt kész</span>
       </div>
     </div>
   
@@ -918,15 +932,14 @@
       </details>
 
       <details class="kerdes uszo">
-        <summary>Mi a különbség a Kezdő és a Teljes csomag között?</summary>
+        <summary>Mi a különbség a három fizetés között?</summary>
         <p>
-          A Kezdőben az esküvői weboldal, a vendéglista, a visszajelzés a
-          menüválasztással, a közös QR-kód a meghívóra és a közös fotógaléria
-          van. A Teljesben ezen felül az ültetésrend, a személyes QR-kód minden
-          vendégnek, a program, a költségvetés, a szolgáltatói hozzáférés, a
-          nyomdakész meghívók és kártyák, és a nagy nap eszközei. Ha a Kezdővel
-          indultok, később <span data-ar="valtas">30 000</span> Ft-ért
-          válthattok a Teljesre, és ami addig bekerült, megmarad.
+          Semmi abban, amit kaptok: mindhárom ugyanaz az oldal, minden
+          funkcióval. Egyben <span data-ar="teljes">59 990</span> Ft, és kész. A 3 havi
+          előfizetésnél három hónapig havi <span data-ar="harom">19 990</span> Ft-ot
+          vonunk le, utána nem fizettek többet, és az oldal a tiétek. A havi
+          előfizetés <span data-ar="havi">8990</span> Ft havonta, amíg kell — bármikor
+          lemondhatjátok, és a kifizetett hónap végéig minden működik.
         </p>
       </details>
 

@@ -2,7 +2,8 @@
 //
 // Két út van, és a kártya az elsődleges:
 //
-//   0. Csomag (2026-12-07): Kezdő vagy Teljes — mindkét út ezt használja.
+//   0. Fizetési mód (2026-12-21 óta egy csomag van): egyben, 3 havi vagy havi
+//      előfizetés. Az előfizetés csak kártyás; átutalással csak egyben lehet.
 //   1. Kártya (Stripe). Itt csak a két kötelező jelölőnégyzet van — ÁSZF
 //      és az azonnali kezdés kérése —, utána a vezérlőpult indítja a Stripe
 //      fizetést a csomag mai árával (/api/eskuvo/fizetes).
@@ -17,7 +18,7 @@ import {
 } from "../_kozos.js";
 
 /** Az ÁSZF hatálybalépése — a kártyás elfogadás mellé ezt jegyezzük fel. */
-const ASZF_VALTOZAT = "2026-12-07";
+const ASZF_VALTOZAT = "2026-12-21";
 
 /** 49990 → „49 990 Ft" */
 function ft(n) {
@@ -204,22 +205,29 @@ const STILUS = `
  * rendelnek, hanem ajánlatot kérnek (/eskuvoszervezoknek/#ajanlat).
  */
 function urlapOldal(arak, kerdes) {
-  // Két csomag (2026-12-07). A címből jöhet az előválasztás (?csomag=kezdo),
-  // különben a Teljes van kijelölve — a legtöbben azt választják.
+  // Egy csomag, háromféle fizetés (2026-12-21). A címből jöhet az előválasztás
+  // (?csomag=havi), különben az egyben fizetés van kijelölve. (A régi ?csomag=kezdo is ide jut.)
   const ARAK = {
-    kezdo: Number(arak.kezdo) > 0 ? Number(arak.kezdo) : ALAPARAK.kezdo,
     teljes: Number(arak.teljes) > 0 ? Number(arak.teljes) : ALAPARAK.teljes,
+    havi: Number(arak.havi) > 0 ? Number(arak.havi) : ALAPARAK.havi,
+    harom: Number(arak.harom) > 0 ? Number(arak.harom) : ALAPARAK.harom,
   };
-  const valtas = Number(arak.valtas) > 0 ? Number(arak.valtas) : ALAPARAK.valtas;
-  const valasztott = kerdes.get("csomag") === "kezdo" ? "kezdo" : "teljes";
+  const kert = kerdes.get("csomag");
+  const valasztott = kert === "havi" || kert === "harom" ? kert : "teljes";
   const megszakitva = kerdes.get("megszakitva") === "1";
   const surgos = arak.surgos ?? ALAPARAK.surgos;
-  const NEV = { kezdo: "Kezdő csomag", teljes: "Teljes csomag" };
+  const NEV = { teljes: "Egyben fizetve", havi: "Havi előfizetés", harom: "3 havi előfizetés" };
+  const SUGO = {
+    teljes: "Egyszeri díj · nincs létszámkorlát",
+    havi: "Havonta · bármikor lemondható · nincs létszámkorlát",
+    harom: "Havonta, háromszor · utána az oldal a tiétek",
+  };
+  const OSSZEG = { teljes: ft(ARAK.teljes), havi: ft(ARAK.havi) + "/hó", harom: ft(ARAK.harom) + "/hó" };
 
   return oldal({
     cim: "Megrendelés – Esküszöm esküvői weboldal",
-    leiras: `Rendeljétek meg az esküvői weboldalatokat: Kezdő ${ft(ARAK.kezdo)} vagy `
-      + `Teljes ${ft(ARAK.teljes)}, egyszeri díjjal, bankkártyával vagy átutalással. Havidíj nincs.`,
+    leiras: `Rendeljétek meg az esküvői weboldalatokat: egyben ${ft(ARAK.teljes)}, `
+      + `vagy előfizetéssel havi ${ft(ARAK.havi)}-tól. Bankkártyával, egyben átutalással is.`,
     url: "https://eskuszom.hu/megrendeles/",
     robots: "noindex, follow",
     fejlecek: `<style>${STILUS}</style>`,
@@ -232,31 +240,38 @@ function urlapOldal(arak, kerdes) {
         <h1>Kezdjük el.</h1>
         <p class="vezeto">
           Kártyával egy perc. Utána 24 órán belül jelentkezünk e-mailben, és
-          együtt beállítjuk az oldalatokat. Havidíj nincs, előleg nincs.
+          együtt beállítjuk az oldalatokat.
         </p>
       </div>
 
       <!-- ── a csomag: a kártyás és az átutalásos út is ezt használja ── -->
       <fieldset class="doboz valaszto" id="valaszto">
-        <legend class="valaszto-cim">Melyik csomag legyen?</legend>
-        <label class="valasztas">
-          <input type="radio" name="csomag-valasztas" value="kezdo"${valasztott === "kezdo" ? " checked" : ""}>
-          <span class="valasztas-test">
-            <span class="valasztas-fej"><strong>Kezdő</strong><span class="valasztas-ar">${ft(ARAK.kezdo)}</span></span>
-            <span class="valasztas-mi">Weboldal, vendéglista, visszajelzés és menü, közös QR-kód, közös galéria.</span>
-          </span>
-        </label>
+        <legend class="valaszto-cim">Hogyan fizetnétek?</legend>
         <label class="valasztas">
           <input type="radio" name="csomag-valasztas" value="teljes"${valasztott === "teljes" ? " checked" : ""}>
           <span class="valasztas-test">
-            <span class="valasztas-jel">A legtöbben ezt választják</span>
-            <span class="valasztas-fej"><strong>Teljes</strong><span class="valasztas-ar">${ft(ARAK.teljes)}</span></span>
-            <span class="valasztas-mi">Minden, ami a Kezdőben, és ültetésrend, személyes QR-kód, program, nyomdakész meghívók, szolgáltatók.</span>
+            <span class="valasztas-jel">Így a legkedvezőbb</span>
+            <span class="valasztas-fej"><strong>Egyben</strong><span class="valasztas-ar">${ft(ARAK.teljes)}</span></span>
+            <span class="valasztas-mi">Egyszer fizetitek, és az oldal az esküvő után még 90 napig a tiétek.</span>
+          </span>
+        </label>
+        <label class="valasztas">
+          <input type="radio" name="csomag-valasztas" value="harom"${valasztott === "harom" ? " checked" : ""}>
+          <span class="valasztas-test">
+            <span class="valasztas-fej"><strong>3 havi előfizetés</strong><span class="valasztas-ar">${ft(ARAK.harom)}/hó</span></span>
+            <span class="valasztas-mi">Három hónapig vonjuk le, utána nem fizettek többet, és az oldal a tiétek — ugyanúgy, mint egyben.</span>
+          </span>
+        </label>
+        <label class="valasztas">
+          <input type="radio" name="csomag-valasztas" value="havi"${valasztott === "havi" ? " checked" : ""}>
+          <span class="valasztas-test">
+            <span class="valasztas-fej"><strong>Havi előfizetés</strong><span class="valasztas-ar">${ft(ARAK.havi)}/hó</span></span>
+            <span class="valasztas-mi">Amíg kell. Bármikor lemondhatjátok, a kifizetett hónap végéig minden működik.</span>
           </span>
         </label>
         <p class="valaszto-lab">
-          A Kezdőről később ${ft(valtas)}-ért válthattok, és ami addig bekerült, megmarad.
-          <a href="/ar/" target="_blank" rel="noopener">Mi van a két csomagban?</a>
+          Mindhárom ugyanaz az oldal, minden funkcióval — csak a fizetés más.
+          <a href="/ar/" target="_blank" rel="noopener">Mi van benne?</a>
         </p>
       </fieldset>
 
@@ -276,9 +291,9 @@ function urlapOldal(arak, kerdes) {
         <div class="ar-sor">
           <div>
             <strong id="kartya-nev">${NEV[valasztott]}</strong>
-            <div class="sugo">Egyszeri díj · nincs havidíj · nincs létszámkorlát</div>
+            <div class="sugo" id="kartya-sugo">${SUGO[valasztott]}</div>
           </div>
-          <div class="osszeg" id="kartya-osszeg">${ft(ARAK[valasztott])}</div>
+          <div class="osszeg" id="kartya-osszeg">${OSSZEG[valasztott]}</div>
         </div>
         <div class="csak-teljes"${valasztott === "teljes" ? "" : " hidden"}>
           <p class="kod-sugo">
@@ -288,7 +303,7 @@ function urlapOldal(arak, kerdes) {
           <!-- Pár-ajánló (2026-11-09): egy másik pár kódja (az oldaluk neve).
                A Stripe teljes árat von le — a kedvezményt a fizetés után
                visszaadjuk a kártyára. Előre NEM töltjük ki: a vevő gépeli be.
-               2026-12-07 óta csak a Teljes csomagnál (a Kezdőre nincs kedvezmény). -->
+               2026-12-21 óta csak az egyben fizetésnél (az előfizetésre nincs kedvezmény). -->
           <div class="mezo ajanlo-mezo">
             <label for="k-ajanlo">Egy pár ajánlott minket? Az ő kódjuk <span class="halk">(nem kötelező)</span></label>
             <input id="k-ajanlo" autocomplete="off" spellcheck="false" maxlength="60"
@@ -296,7 +311,7 @@ function urlapOldal(arak, kerdes) {
             <div class="kod-valasz" id="k-ajanlo-valasz" aria-live="polite"></div>
           </div>
         </div>
-        <p class="kartya-megjegyzes" id="kartya-megjegyzes">${
+        <p class="kartya-megjegyzes csak-teljes" id="kartya-megjegyzes"${valasztott === "teljes" ? "" : " hidden"}>${
           (surgos.felar ?? 0) > 0
             ? `Ha az esküvő ${surgos.nap} napon belül lesz, ${ft(surgos.felar)} sürgősségi
           felár jár — ezt a kártyás fizetés nem számolja, ezért ilyenkor lent,
@@ -314,6 +329,14 @@ function urlapOldal(arak, kerdes) {
               feltételeket</a> is, amelyek a vendégeitek adataira vonatkoznak —
               és az
               <a href="/adatkezeles/" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>.
+            </span>
+          </label>
+          <label class="jelolo csak-elofizetes"${valasztott === "teljes" ? " hidden" : ""}>
+            <input type="checkbox" id="k-ismetlodo">
+            <span>
+              Tudomásul veszem, hogy az előfizetés díját havonta automatikusan levonjátok
+              a kártyámról — a 3 havinál összesen háromszor, a havinál addig, amíg le nem
+              mondom. A lemondás bármikor egy kattintás az oldalunkon, a Csomag menüpontban.
             </span>
           </label>
           <label class="jelolo">
@@ -340,7 +363,10 @@ function urlapOldal(arak, kerdes) {
       </div>
 
       <!-- ── átutalás: ugyanúgy működik, mint eddig, csak másodlagos ── -->
-      <details class="doboz atutalas" id="atutalas">
+      <p class="kartya-utana csak-elofizetes"${valasztott === "teljes" ? " hidden" : ""}>
+        Az előfizetést csak bankkártyával lehet fizetni. Átutalással az egyben fizetést választhatjátok.
+      </p>
+      <details class="doboz atutalas csak-teljes" id="atutalas"${valasztott === "teljes" ? "" : " hidden"}>
         <summary>
           <span>
             <strong>Inkább átutalással fizetnétek?</strong>
@@ -456,7 +482,7 @@ function urlapOldal(arak, kerdes) {
         <div class="ar-sor">
           <div>
             <strong id="ar-nev">${NEV[valasztott]}</strong>
-            <div class="sugo" id="ar-sugo">Egyszeri díj · nincs havidíj · nincs létszámkorlát</div>
+            <div class="sugo" id="ar-sugo">Egyszeri díj · nincs létszámkorlát</div>
           </div>
           <div class="osszeg" id="ar-osszeg">${ft(ARAK[valasztott])}</div>
         </div>
@@ -509,17 +535,22 @@ function urlapOldal(arak, kerdes) {
 var CSOMAG = (function () {
   var ARAK = ${JSON.stringify(ARAK)};
   var NEV = ${JSON.stringify(NEV)};
+  var SUGO = ${JSON.stringify(SUGO)};
+  var OSSZEG = ${JSON.stringify(OSSZEG)};
   var figyelok = [];
   var most = ${JSON.stringify(valasztott)};
-  function ervenyes(c) { return c === "kezdo" ? "kezdo" : "teljes"; }
+  function ervenyes(c) { return c === "havi" || c === "harom" ? c : "teljes"; }
   function forint(n) { return Number(n).toLocaleString("hu-HU") + " Ft"; }
   function beallit(c) {
     most = ervenyes(c);
     document.getElementById("kartya-nev").textContent = NEV[most];
-    document.getElementById("kartya-osszeg").textContent = forint(ARAK[most]);
+    document.getElementById("kartya-osszeg").textContent = OSSZEG[most];
+    document.getElementById("kartya-sugo").textContent = SUGO[most];
     document.getElementById("csomag-mezo").value = most;
-    // A kedvezménykód és a pár-ajánló csak a Teljesnél él
+    // A kedvezménykód, a pár-ajánló és az átutalás csak az egyben fizetésnél él;
+    // az előfizetésnél a havi levonás tudomásulvétele kell
     document.querySelectorAll(".csak-teljes").forEach(function (el) { el.hidden = most !== "teljes"; });
+    document.querySelectorAll(".csak-elofizetes").forEach(function (el) { el.hidden = most === "teljes"; });
     // A címben is legyen ott, hogy újratöltésnél és a Vissza gombnál ugyanez maradjon
     try {
       var u = new URL(location.href);
@@ -551,6 +582,7 @@ var CSOMAG = (function () {
   var hiba = document.getElementById("kartya-hiba");
   var aszf = document.getElementById("k-aszf");
   var azonnali = document.getElementById("k-azonnali");
+  var ismetlodo = document.getElementById("k-ismetlodo");
 
   // Pár-ajánló kód: csak egy másik pár kódját fogadjuk itt el, és csak azt
   // küldjük tovább, amit a vezérlőpult annak ismert fel
@@ -607,6 +639,12 @@ var CSOMAG = (function () {
         ? "Kérjük, fogadjátok el az ÁSZF-et és az adatkezelési tájékoztatót — enélkül nem indulhat a fizetés."
         : "Kérjük, jelöljétek be, hogy az oldal beállítását a fizetés után azonnal kezdhetjük.";
       (!aszf.checked ? aszf : azonnali).focus();
+      return;
+    }
+    // Előfizetésnél a havi levonást kifejezetten tudomásul kell venni (2026-12-21)
+    if (CSOMAG.melyik() !== "teljes" && !ismetlodo.checked) {
+      hiba.textContent = "Kérjük, jelöljétek be, hogy tudjátok: az előfizetés díját havonta vonjuk le a kártyátokról.";
+      ismetlodo.focus();
       return;
     }
 
@@ -693,7 +731,7 @@ var CSOMAG = (function () {
     if (surgosFelar > 0) reszek.push("sürgősségi felár +" + forint(surgosFelar));
     arSugo.textContent = reszek.length
       ? "Alapár " + forint(alap) + " · " + reszek.join(" · ")
-      : "Egyszeri díj · nincs havidíj · nincs létszámkorlát";
+      : "Egyszeri díj · nincs létszámkorlát";
   }
 
   // A kódmezőt nem töltjük ki magunktól (se a címből, se tárolóból):
@@ -769,7 +807,7 @@ var CSOMAG = (function () {
   });
   if (kodMezo.value) kodEllenoriz();
 
-  // Csomagváltáskor: a Kezdőnél a kódot eldobjuk (arra nincs kedvezmény)
+  // Fizetési mód váltásakor: előfizetésnél a kódot eldobjuk (arra nincs kedvezmény)
   CSOMAG.figyel(function (c) {
     if (c !== "teljes") {
       kodMezo.value = "";
@@ -902,7 +940,7 @@ function allapotOldal(m, token) {
       <div class="doboz">
         <div class="lepesek">
           ${lepes(true, false, "Megrendeltétek",
-                  (m.csomag === "kezdo" ? "Kezdő csomag. " : m.csomag === "teljes" ? "Teljes csomag. " : "")
+                  (m.csomag === "teljes" ? "Egyben fizetve. " : m.csomag === "kezdo" ? "Kezdő csomag. " : "")
                   + "Az adataitok megvannak, a helyetek foglalva.", m.letrehozva)}
           ${lepes(jelezte, !jelezte, "Elutaljátok",
                   jelezte ? "Jeleztétek, hogy elindítottátok az utalást."
