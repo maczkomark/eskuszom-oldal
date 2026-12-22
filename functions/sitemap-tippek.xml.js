@@ -38,10 +38,14 @@ export async function onRequest() {
     <priority>0.7</priority>
   </url>`).join("\n");
 
+  // A lista oldala akkor változik, amikor új cikk jelenik meg.
+  const legujabb = cikkek.map((c) => c.mikor).filter((m) => /^\d{4}-\d{2}-\d{2}$/.test(m)).sort().pop();
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://eskuszom.hu/tippek/</loc>
+    <loc>https://eskuszom.hu/tippek/</loc>${legujabb ? `
+    <lastmod>${legujabb}</lastmod>` : ""}
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

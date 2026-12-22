@@ -74,3 +74,4 @@ Allow: /
 
 Sitemap: https://eskuszom.hu/sitemap.xml
 Sitemap: https://eskuszom.hu/sitemap-tippek.xml
+Sitemap: https://eskuszom.hu/tippek/feed.xml
