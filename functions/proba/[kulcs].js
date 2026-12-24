@@ -35,7 +35,7 @@ function lap({ cim, szoveg, urlap, kulcs, gomb }) {
     </p>` : ""}
     ${gomb ? `<p style="margin-top:28px"><a class="gomb gomb-fo" href="${gomb.url}">${gomb.szoveg}</a></p>` : ""}
     <p style="margin-top:34px;font-size:.9rem;color:var(--tinta-halvany)">
-      Ha elakadtatok, írjatok: <a href="mailto:info@mmdigital.hu">info@mmdigital.hu</a>
+      Ha elakadtatok, írjatok: <a href="mailto:info@eskuszom.hu">info@eskuszom.hu</a>
       · <a href="tel:+36204087765">+36 20 408 7765</a>
     </p>
   </div>

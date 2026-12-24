@@ -524,7 +524,7 @@ function urlapOldal(arak, kerdes) {
 
       <p class="sugo" style="margin-top:1.4rem;text-align:center">
         Kérdésetek van? Hívjatok: <a href="tel:+36204087765">+36 20 408 7765</a>
-        · <a href="mailto:info@mmdigital.hu">info@mmdigital.hu</a>
+        · <a href="mailto:info@eskuszom.hu">info@eskuszom.hu</a>
       </p>
     </div>
   </div>

@@ -20,7 +20,7 @@ export function lap({ ut, cim, szoveg, tartalom = "", gomb }) {
     ${tartalom}
     ${gomb ? `<p style="margin-top:28px"><a class="gomb gomb-fo" href="${ki(gomb.url)}">${ki(gomb.szoveg)}</a></p>` : ""}
     <p style="margin-top:34px;font-size:.9rem;color:var(--tinta-halvany)">
-      Kérdésetek van? <a href="mailto:info@mmdigital.hu">info@mmdigital.hu</a>
+      Kérdésetek van? <a href="mailto:info@eskuszom.hu">info@eskuszom.hu</a>
       · <a href="tel:+36204087765">+36 20 408 7765</a>
     </p>
   </div>

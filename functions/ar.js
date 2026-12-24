@@ -299,7 +299,7 @@ export async function onRequest(context) {
       document.getElementById("sz-kesz").hidden = false;
     } catch (err) {
       hiba.textContent = err.message
-        + " Írjatok inkább ide: info@mmdigital.hu";
+        + " Írjatok inkább ide: info@eskuszom.hu";
       gomb.disabled = false;
       gomb.textContent = "Kérem az ajánlatot";
     }

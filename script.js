@@ -125,7 +125,7 @@ urlap?.addEventListener("submit", async (e) => {
       );
     } else {
       uzenet(
-        eredmeny.hiba || "Valami elakadt a küldésnél. Írjatok inkább e-mailt: info@mmdigital.hu",
+        eredmeny.hiba || "Valami elakadt a küldésnél. Írjatok inkább e-mailt: info@eskuszom.hu",
         "hiba"
       );
     }
@@ -133,7 +133,7 @@ urlap?.addEventListener("submit", async (e) => {
     // Hálózati hiba: ne vesszen el a szándék, adjunk másik utat
     uzenet(
       "Nem sikerült elküldeni — lehet, hogy a kapcsolat akadt meg. " +
-      "Írjatok e-mailt az info@mmdigital.hu címre, és ugyanúgy jelentkezem.",
+      "Írjatok e-mailt az info@eskuszom.hu címre, és ugyanúgy jelentkezem.",
       "hiba"
     );
   } finally {

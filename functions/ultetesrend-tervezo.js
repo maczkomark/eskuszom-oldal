@@ -159,7 +159,7 @@ function lap() {
           <button type="submit" class="gomb gomb-fo">Elmentem</button>
         </form>
         <div class="mentes-kesz" id="mentes-kesz" hidden>
-          Megvan, köszönjük. Ha kérdésed van, írj: info@mmdigital.hu
+          Megvan, köszönjük. Ha kérdésed van, írj: info@eskuszom.hu
         </div>
       </div>
 
